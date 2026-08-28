@@ -49,16 +49,28 @@ It'll appear as its own icon and open full-screen, like a regular app.
 ## Using it
 
 - Tap the **+** button on the Today tab, type what you ate (e.g. "two eggs
-  and toast with butter"), pick the meal, and tap **Estimate & log**. Claude
-  estimates the calories and macros for you — entries estimated this way
-  show a small spark icon.
+  and toast with butter") and/or tap **add a photo** to snap or upload a
+  picture of it, pick the meal, and tap **Estimate & log**. Claude estimates
+  the calories and macros for you — text-based entries get a sparkle icon,
+  photo-based ones get a small camera icon.
 - Don't want an estimate for something? Tap **Enter numbers myself instead**
   on the same screen.
 - Tap any logged entry to edit or correct it.
 - The **Trends** tab shows calories and macros over the last 7, 14, or 30
-  days.
-- **Settings** lets you set your daily calorie/macro targets and clear your
-  data.
+  days, plus a "7 days straight" card whenever the last week is fully logged.
+- **Settings** lets you set your daily calorie/macro targets, see your streak
+  and badges, and clear your data.
+
+## Streaks, badges, and sparkle points
+
+Logging a day (any day — doesn't matter what or how much) extends your
+streak, at 3/7/14/30/60/100/200/365 days you get a little celebration, and
+every entry earns a sparkle point. On purpose, none of it is tied to
+calories, macros, or hitting your targets — there's no reward for
+restriction and no penalty for going over. It only tracks whether you showed
+up. Missing a single day doesn't reset you either: the app banks one "streak
+freeze" that auto-covers a missed day, and you earn another every time you
+complete a full week.
 
 ## Notes
 
