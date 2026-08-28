@@ -1,0 +1,9 @@
+{
+  "name": "larder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A daily food and macro tracker with Claude-estimated nutrition.",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Larder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Larder">
+<meta name="theme-color" content="#F1EEE4">
+<meta name="description" content="A daily food and macro tracker with Claude-estimated nutrition.">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACKUlEQVR4nO3dMU7CYBiA4RZxcTKROJqwsDByCo9guJIH4AIcgjuxcAHiTnxNdLCgz7M3/dO+/5c0Hf5xtVkP8JnZ1AvgeomDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIM2nXsA37JbzhyliPpzO++N5ghtPzeQgiYMkDpI4SOIgjX/mjLf3l7vn+/Fn1+6P58PpP36PfM3kIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIN3SWfY36u1p9vp4uQkPp/P+eO3nUZocJHGQxEESB0kcJHGQxEESB0kcJHGQxEHyb2UYhmG7mG0X9smlW4pjt5w/eIO/yMMmiYMkDpI4SOIgjavNeuo1cKVMDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SB8VERalA66qYQAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --paper: #F1EEE4;
+    --paper-raised: #FAF7EF;
+    --paper-sunken: #E7E2D3;
+    --ink: #26332B;
+    --ink-soft: #5B6A5F;
+    --ink-faint: #93998D;
+    --line: #DED8C8;
+    --accent: #C8562F;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #F3DCC8;
+    --danger: #A6392B;
+    --macro-protein: #2A78D6;
+    --macro-carbs: #EB6834;
+    --macro-fat: #1BAF7A;
+    --radius-s: 10px;
+    --radius-m: 16px;
+    --radius-l: 22px;
+    --shadow-card: 0 1px 2px rgba(38,51,43,0.06), 0 4px 14px rgba(38,51,43,0.06);
+    --shadow-modal: 0 12px 40px rgba(20,26,20,0.28);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1B1F1A;
+      --paper-raised: #21251F;
+      --paper-sunken: #171A15;
+      --ink: #EDE9DD;
+      --ink-soft: #A8AFA0;
+      --ink-faint: #656C5F;
+      --line: #333B31;
+      --accent: #E07A4C;
+      --accent-ink: #1B1F1A;
+      --accent-soft: #3A2C22;
+      --danger: #E5786C;
+      --macro-protein: #3987E5;
+      --macro-carbs: #D95926;
+      --macro-fat: #199E70;
+      --shadow-card: 0 1px 2px rgba(0,0,0,0.24), 0 4px 14px rgba(0,0,0,0.24);
+      --shadow-modal: 0 12px 40px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1B1F1A;
+    --paper-raised: #21251F;
+    --paper-sunken: #171A15;
+    --ink: #EDE9DD;
+    --ink-soft: #A8AFA0;
+    --ink-faint: #656C5F;
+    --line: #333B31;
+    --accent: #E07A4C;
+    --accent-ink: #1B1F1A;
+    --accent-soft: #3A2C22;
+    --danger: #E5786C;
+    --macro-protein: #3987E5;
+    --macro-carbs: #D95926;
+    --macro-fat: #199E70;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.24), 0 4px 14px rgba(0,0,0,0.24);
+    --shadow-modal: 0 12px 40px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Work Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+    overflow: hidden;
+    height: 100dvh;
+  }
+  h1, h2, h3, .display {
+    font-family: "Fraunces", ui-serif, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  #app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ---------- header ---------- */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--paper);
+    padding: max(18px, env(safe-area-inset-top)) 20px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin: 0 0 2px;
+  }
+  .app-header h1 { font-size: 24px; }
+  .streak-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .streak-dots { display: flex; gap: 4px; }
+  .streak-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--line);
+  }
+  .streak-dot.filled { background: var(--accent); }
+
+  /* ---------- content ---------- */
+  .app-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px 22px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- nutrition summary card ---------- */
+  .summary-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .cal-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .cal-figure {
+    font-size: 40px;
+    line-height: 1;
+  }
+  .cal-target {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .cal-progress {
+    margin-top: 12px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--paper-sunken);
+    overflow: hidden;
+  }
+  .cal-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .macro-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .macro-tile .macro-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .macro-swatch { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .macro-tile .macro-figure {
+    font-size: 17px;
+    margin-top: 4px;
+  }
+  .macro-tile .macro-figure small { font-size: 12px; color: var(--ink-faint); font-weight: 400; }
+  .macro-bar {
+    margin-top: 6px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--paper-sunken);
+    overflow: hidden;
+  }
+  .macro-bar > span { display: block; height: 100%; border-radius: 999px; }
+
+  /* ---------- meal groups ---------- */
+  .meal-section { margin-top: 26px; }
+  .meal-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .meal-section-head h2 { font-size: 15px; font-weight: 600; }
+  .meal-section-total { font-size: 13px; color: var(--ink-soft); }
+  .meal-empty {
+    font-size: 13px;
+    color: var(--ink-faint);
+    padding: 10px 2px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-s);
+    text-align: center;
+  }
+  .entry-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry-row:last-child { border-bottom: none; }
+  .entry-main {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    border-radius: var(--radius-s);
+  }
+  .entry-main:hover { background: var(--paper-sunken); }
+  .entry-name {
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry-macros {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .estimate-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 5px;
+    color: var(--ink-faint);
+  }
+  .estimate-tag svg { width: 10px; height: 10px; }
+  .entry-note {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+  .entry-cal {
+    font-size: 15px;
+    color: var(--ink-soft);
+    flex: none;
+  }
+  .entry-del {
+    flex: none;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .entry-del:hover { background: var(--paper-sunken); color: var(--danger); }
+
+  /* ---------- add button ---------- */
+  .add-bar {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 20px;
+    background: var(--paper);
+  }
+  .fab {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    box-shadow: var(--shadow-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* ---------- tab bar ---------- */
+  .tab-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    display: flex;
+    background: var(--paper-raised);
+    border-top: 1px solid var(--line);
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+  .tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 6px 4px;
+    color: var(--ink-faint);
+    font-size: 11px;
+    border-radius: var(--radius-s);
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-btn svg { width: 22px; height: 22px; }
+
+  /* ---------- modal (add/edit entry) ---------- */
+  .modal-veil {
+    position: fixed; inset: 0;
+    background: rgba(20,22,18,0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 30;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--paper-raised);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-modal);
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-close {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--paper-sunken);
+    color: var(--ink-soft);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .field input:focus, .field select:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .meal-toggle {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .meal-toggle button {
+    padding: 9px 4px;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+  }
+  .meal-toggle button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .macro-input-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .manual-fields.is-hidden { display: none; }
+  .manual-toggle-row {
+    text-align: center;
+    margin: -4px 0 14px;
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 6px;
+  }
+  .estimate-status {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: var(--paper-sunken);
+    border-radius: var(--radius-s);
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .estimate-status.is-visible { display: flex; }
+  .estimate-status.is-error { color: var(--danger); }
+  .spinner {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    animation: spin 0.7s linear infinite;
+    flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius-s);
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .btn-primary:disabled { opacity: 0.6; }
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .btn-danger {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--danger);
+    background: transparent;
+    color: var(--danger);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* ---------- trends ---------- */
+  .range-toggle {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .range-toggle button {
+    padding: 8px 4px;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  .range-toggle button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .stat-tile {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 12px;
+  }
+  .stat-tile .stat-label { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-tile .stat-value { font-size: 19px; margin-top: 3px; }
+  .chart-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 18px 16px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .chart-card h3 { font-size: 14.5px; margin-bottom: 2px; }
+  .chart-sub { font-size: 12px; color: var(--ink-faint); margin-bottom: 14px; }
+  .legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+  .legend-swatch { width: 9px; height: 9px; border-radius: 2px; }
+  .chart-scroll { overflow-x: auto; }
+  .chart-scroll svg { display: block; }
+
+  /* ---------- settings ---------- */
+  .settings-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .settings-card h3 { font-size: 15px; margin-bottom: 4px; }
+  .settings-note { font-size: 13px; color: var(--ink-soft); margin: 4px 0 14px; }
+
+  .toast {
+    position: fixed;
+    left: 50%; bottom: 100px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    z-index: 50;
+    box-shadow: var(--shadow-modal);
+    max-width: 85%;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .spinner { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== config ============================== */
+
+  // Sent as a header so the /api/estimate function can reject stray traffic.
+  // It is visible to anyone who views this page's source — that's expected
+  // for a static site — it just keeps casual bots from hitting the endpoint,
+  // not a real secret. Must match the APP_SECRET env var set on the host.
+  var APP_SECRET = "_YEdu4-I2QU0AjulCbsvQPtEIvXTX2lh";
+  var ESTIMATE_URL = "/api/estimate";
+
+  /* ============================== constants ============================== */
+
+  var MEALS = ["breakfast", "lunch", "dinner", "snack"];
+  var MEAL_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snacks" };
+  var MACRO_LABEL = { protein: "Protein", carbs: "Carbs", fat: "Fat" };
+  var MACRO_VAR = { protein: "--macro-protein", carbs: "--macro-carbs", fat: "--macro-fat" };
+
+  var DEFAULT_STATE = {
+    targets: { calories: 2000, protein: 100, carbs: 250, fat: 65 },
+    entries: []
+  };
+
+  var ICONS = {
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5l3.2 1.9"></path></svg>',
+    trends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10"></path><path d="M11 19V5"></path><path d="M18 19v-7"></path></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.4-2-3.4-2.3.8a7.6 7.6 0 0 0-1.7-1l-.4-2.4h-4l-.4 2.4a7.6 7.6 0 0 0-1.7 1l-2.3-.8-2 3.4L6.6 11a7.7 7.7 0 0 0 0 2l-2 1.4 2 3.4 2.3-.8a7.6 7.6 0 0 0 1.7 1l.4 2.4h4l.4-2.4a7.6 7.6 0 0 0 1.7-1l2.3.8 2-3.4-2-1.4Z"></path></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V4.8c0-.4.3-.8.8-.8h4.4c.5 0 .8.4.8.8V7"></path><path d="M6 7l.8 12a2 2 0 0 0 2 1.9h6.4a2 2 0 0 0 2-1.9L18 7"></path></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"></path></svg>'
+  };
+
+  /* ============================== state ============================== */
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem("larder_state");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            targets: Object.assign({}, DEFAULT_STATE.targets, parsed.targets || {}),
+            entries: Array.isArray(parsed.entries) ? parsed.entries : []
+          };
+        }
+      }
+    } catch (e) { /* fall through */ }
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  var state = loadState();
+
+  var ui = {
+    tab: "today",
+    trendsRange: 7,
+    modalOpen: false,
+    modalMode: "add",   // 'add' | 'edit'
+    modalMeal: "breakfast",
+    modalEditId: null
+  };
+
+  /* ============================== persistence ============================== */
+
+  function persist(newState) {
+    state = newState;
+    try { localStorage.setItem("larder_state", JSON.stringify(newState)); } catch (e) {
+      showToast("Couldn't save — your browser's local storage may be full or blocked.");
+    }
+    render();
+  }
+
+  /* ============================== helpers ============================== */
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function dateStr(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function lastNDates(n) {
+    var out = [];
+    var now = new Date();
+    for (var i = n - 1; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      out.push(dateStr(d));
+    }
+    return out;
+  }
+
+  function weekdayLabel(dstr) {
+    var parts = dstr.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    return ["S", "M", "T", "W", "T", "F", "S"][d.getDay()];
+  }
+
+  function shortDateLabel(dstr) {
+    var parts = dstr.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return months[d.getMonth()] + " " + d.getDate();
+  }
+
+  function num(v) {
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function entriesForDate(dstr) {
+    return state.entries.filter(function (e) { return e.date === dstr; });
+  }
+
+  function findEntry(id) {
+    return state.entries.find(function (e) { return e.id === id; }) || null;
+  }
+
+  function totalsFor(entries) {
+    var t = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    entries.forEach(function (e) {
+      t.calories += num(e.calories);
+      t.protein += num(e.protein);
+      t.carbs += num(e.carbs);
+      t.fat += num(e.fat);
+    });
+    return t;
+  }
+
+  function pct(value, target) {
+    if (!target) return 0;
+    return Math.max(0, Math.min(100, (value / target) * 100));
+  }
+
+  function genId() {
+    return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function showToast(msg) {
+    var existing = document.querySelector(".toast");
+    if (existing) existing.remove();
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+
+  /* ============================== macro estimation ============================== */
+
+  function estimateMacros(text) {
+    return fetch(ESTIMATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-App-Secret": APP_SECRET },
+      body: JSON.stringify({ text: text })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          throw new Error(body && body.error ? body.error : "Estimate request failed (" + res.status + ")");
+        });
+      }
+      return res.json();
+    });
+  }
+
+  /* ============================== actions ============================== */
+
+  function addEntry(data) {
+    var entry = {
+      id: genId(),
+      date: todayStr(),
+      meal: data.meal,
+      name: data.name,
+      calories: num(data.calories),
+      protein: num(data.protein),
+      carbs: num(data.carbs),
+      fat: num(data.fat),
+      estimated: !!data.estimated,
+      note: data.note || ""
+    };
+    var next = JSON.parse(JSON.stringify(state));
+    next.entries.push(entry);
+    ui.modalOpen = false;
+    persist(next);
+  }
+
+  function updateEntry(id, data) {
+    var next = JSON.parse(JSON.stringify(state));
+    var entry = next.entries.find(function (e) { return e.id === id; });
+    if (!entry) return;
+    entry.meal = data.meal;
+    entry.name = data.name;
+    entry.calories = num(data.calories);
+    entry.protein = num(data.protein);
+    entry.carbs = num(data.carbs);
+    entry.fat = num(data.fat);
+    entry.estimated = !!data.estimated;
+    entry.note = data.note || "";
+    ui.modalOpen = false;
+    persist(next);
+  }
+
+  function deleteEntry(id) {
+    var next = JSON.parse(JSON.stringify(state));
+    next.entries = next.entries.filter(function (e) { return e.id !== id; });
+    persist(next);
+  }
+
+  function saveTargets(t) {
+    var next = JSON.parse(JSON.stringify(state));
+    next.targets = {
+      calories: num(t.calories) || DEFAULT_STATE.targets.calories,
+      protein: num(t.protein) || DEFAULT_STATE.targets.protein,
+      carbs: num(t.carbs) || DEFAULT_STATE.targets.carbs,
+      fat: num(t.fat) || DEFAULT_STATE.targets.fat
+    };
+    persist(next);
+    showToast("Targets updated.");
+  }
+
+  function clearAllData() {
+    persist(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    showToast("All entries cleared.");
+  }
+
+  /* ============================== charts ============================== */
+
+  function barPairSvg(x, w, h, plotH, color, roundTop) {
+    var y = plotH - h;
+    var rTop = roundTop ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(h, 0.001) + '" rx="' + Math.min(4, w / 2) + '" fill="' + color + '"></rect>' : "";
+    var square = h > 4 ? '<rect x="' + x + '" y="' + (plotH - 4) + '" width="' + w + '" height="4" fill="' + color + '"></rect>' : "";
+    return rTop + square;
+  }
+
+  function caloriesChartSvg(dates, target) {
+    var plotH = 132, padTop = 14, padBottom = 20, padSide = 4;
+    var slot = dates.length > 14 ? 20 : dates.length > 7 ? 26 : 40;
+    var barW = Math.max(8, slot - 8);
+    var width = dates.length * slot + padSide * 2;
+    var totals = dates.map(function (d) { return totalsFor(entriesForDate(d)).calories; });
+    var maxVal = Math.max(target, Math.max.apply(null, totals.concat([1]))) * 1.15;
+    var totalH = plotH + padTop + padBottom;
+    var showEvery = dates.length > 14 ? 5 : dates.length > 7 ? 2 : 1;
+
+    var bars = "";
+    var labels = "";
+    dates.forEach(function (d, i) {
+      var v = totals[i];
+      var h = maxVal ? (v / maxVal) * plotH : 0;
+      var x = padSide + i * slot + (slot - barW) / 2;
+      var isToday = d === todayStr();
+      var color = isToday ? "var(--accent)" : "var(--ink-faint)";
+      bars += '<g>' + barPairSvg(x, barW, h, plotH + padTop, color, true) +
+        '<title>' + esc(shortDateLabel(d)) + ": " + fmt(v) + ' cal</title></g>';
+      if (i === dates.length - 1) {
+        labels += '<text x="' + (x + barW / 2) + '" y="' + (padTop - 4) + '" text-anchor="middle" font-size="11" fill="var(--ink-soft)" class="tabular">' + fmt(v) + "</text>";
+      }
+      if (i % showEvery === 0 || i === dates.length - 1) {
+        labels += '<text x="' + (x + barW / 2) + '" y="' + (totalH - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">' + esc(dates.length <= 7 ? weekdayLabel(d) : shortDateLabel(d)) + "</text>";
+      }
+    });
+
+    var targetY = maxVal ? (target / maxVal) * plotH : 0;
+    var targetLine = '<line x1="0" y1="' + (plotH - targetY) + '" x2="' + width + '" y2="' + (plotH - targetY) + '" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 4"></line>';
+    var baseline = '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + width + '" y2="' + (padTop + plotH) + '" stroke="var(--line)" stroke-width="1"></line>';
+
+    return '<svg width="' + width + '" height="' + totalH + '" viewBox="0 0 ' + width + ' ' + totalH + '" role="img" aria-label="Calories per day">' +
+      '<g transform="translate(0,' + padTop + ')">' + targetLine + '</g>' +
+      '<g transform="translate(0,' + padTop + ')">' + bars + '</g>' +
+      '<g>' + baseline + '</g>' +
+      '<g>' + labels + '</g>' +
+      "</svg>";
+  }
+
+  function macrosChartSvg(dates) {
+    var plotH = 120, padTop = 10, padBottom = 20, padSide = 4;
+    var groupSlot = dates.length > 14 ? 22 : dates.length > 7 ? 30 : 44;
+    var barW = Math.max(4, Math.floor((groupSlot - 10) / 3));
+    var width = dates.length * groupSlot + padSide * 2;
+    var totalH = plotH + padTop + padBottom;
+    var showEvery = dates.length > 14 ? 5 : dates.length > 7 ? 2 : 1;
+
+    var maxVal = 1;
+    var perDay = dates.map(function (d) {
+      var t = totalsFor(entriesForDate(d));
+      maxVal = Math.max(maxVal, t.protein, t.carbs, t.fat);
+      return t;
+    });
+    maxVal *= 1.15;
+
+    var bars = "";
+    var labels = "";
+    dates.forEach(function (d, i) {
+      var t = perDay[i];
+      var gx = padSide + i * groupSlot + (groupSlot - (barW * 3 + 4)) / 2;
+      ["protein", "carbs", "fat"].forEach(function (m, mi) {
+        var v = t[m];
+        var h = maxVal ? (v / maxVal) * plotH : 0;
+        var x = gx + mi * (barW + 2);
+        bars += '<g>' + barPairSvg(x, barW, h, plotH + padTop, "var(" + MACRO_VAR[m] + ")", true) +
+          "<title>" + esc(MACRO_LABEL[m]) + " · " + esc(shortDateLabel(d)) + ": " + fmt(v) + "g</title></g>";
+      });
+      if (i % showEvery === 0 || i === dates.length - 1) {
+        labels += '<text x="' + (gx + (barW * 3 + 4) / 2) + '" y="' + (totalH - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">' + esc(dates.length <= 7 ? weekdayLabel(d) : shortDateLabel(d)) + "</text>";
+      }
+    });
+
+    var baseline = '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + width + '" y2="' + (padTop + plotH) + '" stroke="var(--line)" stroke-width="1"></line>';
+
+    return '<svg width="' + width + '" height="' + totalH + '" viewBox="0 0 ' + width + ' ' + totalH + '" role="img" aria-label="Macros per day">' +
+      '<g>' + bars + '</g><g>' + baseline + '</g><g>' + labels + '</g>' +
+      "</svg>";
+  }
+
+  /* ============================== templates ============================== */
+
+  function headerTemplate() {
+    var titles = { today: "Today", trends: "Trends", settings: "Settings" };
+    var eyebrow = "";
+    var streak = "";
+    if (ui.tab === "today") {
+      var d = new Date();
+      var weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      eyebrow = weekdays[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate();
+      var last7 = lastNDates(7);
+      var dots = last7.map(function (dt) {
+        return '<span class="streak-dot' + (entriesForDate(dt).length ? " filled" : "") + '"></span>';
+      }).join("");
+      var loggedCount = last7.filter(function (dt) { return entriesForDate(dt).length > 0; }).length;
+      streak = '<div class="streak-row"><span class="streak-dots">' + dots + "</span><span>" + loggedCount + " of 7 days logged</span></div>";
+    }
+    return '<header class="app-header">' +
+      (eyebrow ? '<p class="eyebrow">' + eyebrow + "</p>" : "") +
+      "<h1>" + titles[ui.tab] + "</h1>" +
+      streak +
+      "</header>";
+  }
+
+  function macroTileHtml(key, value, target) {
+    return '<div class="macro-tile">' +
+      '<div class="macro-label"><span class="macro-swatch" style="background:var(' + MACRO_VAR[key] + ')"></span>' + MACRO_LABEL[key] + "</div>" +
+      '<div class="macro-figure tabular">' + fmt(value) + 'g <small>/ ' + fmt(target) + "g</small></div>" +
+      '<div class="macro-bar"><span style="width:' + pct(value, target) + '%;background:var(' + MACRO_VAR[key] + ')"></span></div>' +
+      "</div>";
+  }
+
+  function entryRowHtml(e) {
+    var macroBits = [];
+    if (e.protein) macroBits.push(fmt(e.protein) + "g P");
+    if (e.carbs) macroBits.push(fmt(e.carbs) + "g C");
+    if (e.fat) macroBits.push(fmt(e.fat) + "g F");
+    var tag = e.estimated ? '<span class="estimate-tag" title="Estimated by Claude">' + ICONS.spark + "</span>" : "";
+    return '<div class="entry-row">' +
+      '<button type="button" class="entry-main" data-action="edit-entry" data-id="' + esc(e.id) + '">' +
+      '<div class="entry-name">' + esc(e.name) + tag + "</div>" +
+      (macroBits.length ? '<div class="entry-macros">' + macroBits.join(" · ") + "</div>" : "") +
+      (e.note ? '<div class="entry-note">' + esc(e.note) + "</div>" : "") +
+      "</button>" +
+      '<div class="entry-cal tabular">' + fmt(e.calories) + "</div>" +
+      '<button class="entry-del" data-action="delete-entry" data-id="' + esc(e.id) + '" aria-label="Delete ' + esc(e.name) + '">' + ICONS.trash + "</button>" +
+      "</div>";
+  }
+
+  function todayTemplate() {
+    var today = todayStr();
+    var todays = entriesForDate(today);
+    var totals = totalsFor(todays);
+    var t = state.targets;
+
+    var summary = '<div class="summary-card">' +
+      '<div class="cal-row"><span class="cal-figure display tabular">' + fmt(totals.calories) + '</span>' +
+      '<span class="cal-target tabular">/ ' + fmt(t.calories) + ' cal</span></div>' +
+      '<div class="cal-progress"><span style="width:' + pct(totals.calories, t.calories) + '%"></span></div>' +
+      '<div class="macro-grid">' +
+      macroTileHtml("protein", totals.protein, t.protein) +
+      macroTileHtml("carbs", totals.carbs, t.carbs) +
+      macroTileHtml("fat", totals.fat, t.fat) +
+      "</div></div>";
+
+    var sections = MEALS.map(function (meal) {
+      var mealEntries = todays.filter(function (e) { return e.meal === meal; });
+      var mealCal = totalsFor(mealEntries).calories;
+      var body = mealEntries.length
+        ? mealEntries.map(entryRowHtml).join("")
+        : '<div class="meal-empty">Nothing logged yet</div>';
+      return '<div class="meal-section">' +
+        '<div class="meal-section-head"><h2>' + MEAL_LABEL[meal] + "</h2>" +
+        (mealEntries.length ? '<span class="meal-section-total tabular">' + fmt(mealCal) + " cal</span>" : "") +
+        "</div>" + body + "</div>";
+    }).join("");
+
+    return summary + sections;
+  }
+
+  function trendsTemplate() {
+    var dates = lastNDates(ui.trendsRange);
+    var totalsByDate = dates.map(function (d) { return totalsFor(entriesForDate(d)); });
+    var daysLogged = dates.filter(function (d) { return entriesForDate(d).length > 0; }).length;
+    var avgCal = totalsByDate.reduce(function (s, t) { return s + t.calories; }, 0) / dates.length;
+    var avgProtein = totalsByDate.reduce(function (s, t) { return s + t.protein; }, 0) / dates.length;
+
+    var ranges = [7, 14, 30];
+    var rangeToggle = '<div class="range-toggle">' + ranges.map(function (r) {
+      return '<button data-action="set-range" data-range="' + r + '" class="' + (ui.trendsRange === r ? "active" : "") + '">' + r + " days</button>";
+    }).join("") + "</div>";
+
+    var tiles = '<div class="stat-tiles">' +
+      '<div class="stat-tile"><div class="stat-label">Avg calories</div><div class="stat-value tabular">' + fmt(avgCal) + "</div></div>" +
+      '<div class="stat-tile"><div class="stat-label">Avg protein</div><div class="stat-value tabular">' + fmt(avgProtein) + "g</div></div>" +
+      '<div class="stat-tile"><div class="stat-label">Days logged</div><div class="stat-value tabular">' + daysLogged + "/" + dates.length + "</div></div>" +
+      "</div>";
+
+    var calCard = '<div class="chart-card"><h3>Calories</h3><p class="chart-sub">Dashed line marks your ' + fmt(state.targets.calories) + '-calorie target</p>' +
+      '<div class="chart-scroll">' + caloriesChartSvg(dates, state.targets.calories) + "</div></div>";
+
+    var legend = '<div class="legend">' + ["protein", "carbs", "fat"].map(function (m) {
+      return '<span class="legend-item"><span class="legend-swatch" style="background:var(' + MACRO_VAR[m] + ')"></span>' + MACRO_LABEL[m] + "</span>";
+    }).join("") + "</div>";
+
+    var macroCard = '<div class="chart-card"><h3>Macros</h3><p class="chart-sub">Grams per day</p>' + legend +
+      '<div class="chart-scroll">' + macrosChartSvg(dates) + "</div></div>";
+
+    return rangeToggle + tiles + calCard + macroCard;
+  }
+
+  function settingsTemplate() {
+    var t = state.targets;
+    return '<div class="settings-card">' +
+      "<h3>Daily targets</h3>" +
+      '<p class="settings-note">Used to size the progress bars on Today and the target line on Trends.</p>' +
+      '<form id="targets-form">' +
+      '<div class="field"><label for="tg-calories">Calories</label><input id="tg-calories" name="calories" type="number" inputmode="numeric" min="0" value="' + t.calories + '"></div>' +
+      '<div class="macro-input-row">' +
+      '<div class="field"><label for="tg-protein">Protein (g)</label><input id="tg-protein" name="protein" type="number" inputmode="numeric" min="0" value="' + t.protein + '"></div>' +
+      '<div class="field"><label for="tg-carbs">Carbs (g)</label><input id="tg-carbs" name="carbs" type="number" inputmode="numeric" min="0" value="' + t.carbs + '"></div>' +
+      '<div class="field"><label for="tg-fat">Fat (g)</label><input id="tg-fat" name="fat" type="number" inputmode="numeric" min="0" value="' + t.fat + '"></div>' +
+      "</div>" +
+      '<button type="submit" class="btn-primary">Save targets</button>' +
+      "</form></div>" +
+      '<div class="settings-card">' +
+      "<h3>How macros are estimated</h3>" +
+      '<p class="settings-note">When you log food by description, this app asks Claude to estimate the nutrition facts. Estimates are marked with a spark ' + ICONS.spark + ' — tap any entry to correct the numbers by hand.</p>' +
+      "</div>" +
+      '<div class="settings-card">' +
+      "<h3>Saving</h3>" +
+      '<p class="settings-note">Entries are stored in this browser only. Clearing your browser data or switching devices starts a new log.</p>' +
+      "</div>" +
+      '<div class="settings-card">' +
+      "<h3>Clear data</h3>" +
+      '<p class="settings-note">Removes every logged entry. Targets stay as set above.</p>' +
+      '<button class="btn-danger" data-action="clear-data">Clear all entries</button>' +
+      "</div>";
+  }
+
+  function modalTemplate() {
+    if (!ui.modalOpen) return "";
+    var editing = ui.modalMode === "edit";
+    var entry = editing ? findEntry(ui.modalEditId) : null;
+    if (editing && !entry) return "";
+
+    var mealButtons = MEALS.map(function (m) {
+      return '<button type="button" data-action="pick-meal" data-meal="' + m + '" class="' + (ui.modalMeal === m ? "active" : "") + '">' + MEAL_LABEL[m] + "</button>";
+    }).join("");
+
+    var nameVal = editing ? esc(entry.name) : "";
+    var calVal = editing ? entry.calories : "";
+    var proteinVal = editing ? entry.protein : "";
+    var carbsVal = editing ? entry.carbs : "";
+    var fatVal = editing ? entry.fat : "";
+    var noteVal = editing ? esc(entry.note || "") : "";
+
+    var showManual = editing; // editing always shows numbers; adding starts hidden
+
+    var manualFields =
+      '<div class="macro-input-row">' +
+      '<div class="field"><label for="ef-protein">Protein (g)</label><input id="ef-protein" name="protein" type="number" inputmode="numeric" min="0" placeholder="0" value="' + proteinVal + '"></div>' +
+      '<div class="field"><label for="ef-carbs">Carbs (g)</label><input id="ef-carbs" name="carbs" type="number" inputmode="numeric" min="0" placeholder="0" value="' + carbsVal + '"></div>' +
+      '<div class="field"><label for="ef-fat">Fat (g)</label><input id="ef-fat" name="fat" type="number" inputmode="numeric" min="0" placeholder="0" value="' + fatVal + '"></div>' +
+      "</div>";
+
+    return '<div class="modal-veil" data-action="veil-close">' +
+      '<div class="modal-sheet" role="dialog" aria-modal="true" aria-label="' + (editing ? "Edit entry" : "Log food") + '">' +
+      '<div class="modal-head"><h3>' + (editing ? "Edit entry" : "Log food") + '</h3><button class="modal-close" data-action="close-modal" aria-label="Close">' + ICONS.close + "</button></div>" +
+      '<form id="entry-form" data-mode="' + ui.modalMode + '" data-edit-id="' + (editing ? esc(entry.id) : "") + '">' +
+      '<div class="field"><label for="ef-name">What did you eat?</label><input id="ef-name" name="name" type="text" placeholder="e.g. 2 fried eggs with toast and butter" autocomplete="off" required value="' + nameVal + '"></div>' +
+      '<div class="field"><label>Meal</label><div class="meal-toggle" id="meal-toggle">' + mealButtons + "</div></div>" +
+      '<div id="estimate-status" class="estimate-status"><span class="spinner"></span><span id="estimate-status-text">Asking Claude for a nutrition estimate…</span></div>' +
+      '<div class="manual-fields' + (showManual ? "" : " is-hidden") + '" id="manual-fields">' +
+      '<div class="field"><label for="ef-cal">Calories</label><input id="ef-cal" name="calories" type="number" inputmode="numeric" min="0" placeholder="0" value="' + calVal + '"></div>' +
+      manualFields +
+      '<input type="hidden" id="ef-note" name="note" value="' + noteVal + '">' +
+      "</div>" +
+      (!editing ? '<div class="manual-toggle-row"><button type="button" class="link-btn" data-action="toggle-manual">Enter numbers myself instead</button></div>' : "") +
+      '<button type="submit" class="btn-primary" id="entry-submit">' + (editing ? "Save changes" : "Estimate & log") + "</button>" +
+      '<button type="button" class="btn-secondary" data-action="close-modal">Cancel</button>' +
+      "</form></div></div>";
+  }
+
+  function tabBarTemplate() {
+    var tabs = [["today", "Today"], ["trends", "Trends"], ["settings", "Settings"]];
+    return '<nav class="tab-bar">' + tabs.map(function (pair) {
+      var key = pair[0], label = pair[1];
+      return '<button class="tab-btn' + (ui.tab === key ? " active" : "") + '" data-action="switch-tab" data-tab="' + key + '">' + ICONS[key] + "<span>" + label + "</span></button>";
+    }).join("") + "</nav>";
+  }
+
+  function render() {
+    var body = ui.tab === "today" ? todayTemplate() : ui.tab === "trends" ? trendsTemplate() : settingsTemplate();
+    var fab = ui.tab === "today" ? '<div class="add-bar"><button class="fab" data-action="open-add" aria-label="Log food">' + ICONS.plus + "</button></div>" : "";
+    document.getElementById("root").innerHTML =
+      '<div id="app-shell">' +
+      headerTemplate() +
+      '<main class="app-content">' + body + "</main>" +
+      fab +
+      tabBarTemplate() +
+      "</div>" +
+      modalTemplate();
+  }
+
+  /* ============================== modal helpers (targeted DOM updates) ============================== */
+
+  function setManualVisible(visible) {
+    var box = document.getElementById("manual-fields");
+    if (box) box.classList.toggle("is-hidden", !visible);
+    var toggleRow = document.querySelector(".manual-toggle-row");
+    if (toggleRow) toggleRow.style.display = visible ? "none" : "";
+  }
+
+  function setEstimateStatus(mode, text) {
+    // mode: null (hide), 'loading', 'error'
+    var box = document.getElementById("estimate-status");
+    if (!box) return;
+    if (!mode) {
+      box.classList.remove("is-visible", "is-error");
+      return;
+    }
+    box.classList.add("is-visible");
+    box.classList.toggle("is-error", mode === "error");
+    box.querySelector("#estimate-status-text").textContent = text;
+    var spinner = box.querySelector(".spinner");
+    if (spinner) spinner.style.display = mode === "loading" ? "" : "none";
+  }
+
+  function setSubmitBusy(busy) {
+    var btn = document.getElementById("entry-submit");
+    if (!btn) return;
+    btn.disabled = busy;
+    if (busy) { btn.dataset.originalLabel = btn.textContent; btn.textContent = "Estimating…"; }
+    else if (btn.dataset.originalLabel) { btn.textContent = btn.dataset.originalLabel; }
+  }
+
+  /* ============================== events ============================== */
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    if (action === "switch-tab") {
+      ui.tab = el.getAttribute("data-tab");
+      render();
+    } else if (action === "open-add") {
+      ui.modalOpen = true;
+      ui.modalMode = "add";
+      ui.modalMeal = "breakfast";
+      ui.modalEditId = null;
+      render();
+      var nameInput = document.getElementById("ef-name");
+      if (nameInput) nameInput.focus();
+    } else if (action === "edit-entry") {
+      var entry = findEntry(el.getAttribute("data-id"));
+      if (!entry) return;
+      ui.modalOpen = true;
+      ui.modalMode = "edit";
+      ui.modalMeal = entry.meal;
+      ui.modalEditId = entry.id;
+      render();
+    } else if (action === "close-modal") {
+      ui.modalOpen = false;
+      render();
+    } else if (action === "veil-close") {
+      if (e.target === el) { ui.modalOpen = false; render(); }
+    } else if (action === "pick-meal") {
+      ui.modalMeal = el.getAttribute("data-meal");
+      var toggle = document.getElementById("meal-toggle");
+      if (toggle) {
+        Array.prototype.forEach.call(toggle.querySelectorAll("button"), function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-meal") === ui.modalMeal);
+        });
+      }
+    } else if (action === "toggle-manual") {
+      setManualVisible(true);
+      var calInput = document.getElementById("ef-cal");
+      if (calInput) calInput.focus();
+    } else if (action === "delete-entry") {
+      deleteEntry(el.getAttribute("data-id"));
+    } else if (action === "set-range") {
+      ui.trendsRange = Number(el.getAttribute("data-range"));
+      render();
+    } else if (action === "clear-data") {
+      if (window.confirm("Clear every logged entry? This can't be undone.")) {
+        clearAllData();
+      }
+    }
+  });
+
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.id === "entry-form") {
+      e.preventDefault();
+      var f = e.target;
+      var mode = f.getAttribute("data-mode");
+      var editId = f.getAttribute("data-edit-id");
+      var name = f.elements.name.value.trim();
+      if (!name) return;
+      var manualVisible = !document.getElementById("manual-fields").classList.contains("is-hidden");
+
+      if (mode === "edit" || manualVisible) {
+        // Numbers are already on screen (either editing, or the viewer chose
+        // to enter them by hand) — save directly, no API call.
+        var payload = {
+          name: name,
+          meal: ui.modalMeal,
+          calories: f.elements.calories.value,
+          protein: f.elements.protein.value,
+          carbs: f.elements.carbs.value,
+          fat: f.elements.fat.value,
+          estimated: mode === "edit" ? (findEntry(editId) || {}).estimated && (name === (findEntry(editId) || {}).name) : false,
+          note: mode === "edit" ? f.elements.note.value : ""
+        };
+        if (mode === "edit") {
+          updateEntry(editId, payload);
+        } else {
+          addEntry(payload);
+        }
+        return;
+      }
+
+      // Add mode, no manual numbers yet — ask Claude to estimate.
+      setSubmitBusy(true);
+      setEstimateStatus("loading", "Asking Claude for a nutrition estimate…");
+      estimateMacros(name).then(function (result) {
+        setSubmitBusy(false);
+        addEntry({
+          name: name,
+          meal: ui.modalMeal,
+          calories: result.calories,
+          protein: result.protein,
+          carbs: result.carbs,
+          fat: result.fat,
+          estimated: true,
+          note: result.notes || ""
+        });
+      }).catch(function (err) {
+        setSubmitBusy(false);
+        setEstimateStatus("error", (err && err.message ? err.message : "Couldn't reach the estimator") + " — enter the numbers yourself below.");
+        setManualVisible(true);
+        var calInput = document.getElementById("ef-cal");
+        if (calInput) calInput.focus();
+      });
+    } else if (e.target && e.target.id === "targets-form") {
+      e.preventDefault();
+      var tf = e.target;
+      saveTargets({
+        calories: tf.elements.calories.value,
+        protein: tf.elements.protein.value,
+        carbs: tf.elements.carbs.value,
+        fat: tf.elements.fat.value
+      });
+    }
+  });
+
+  /* ============================== boot ============================== */
+
+  render();
+})();
+</script>
+</body>
+</html>
