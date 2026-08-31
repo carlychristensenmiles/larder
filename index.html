@@ -121,7 +121,8 @@
     margin: 0;
   }
   button, input, textarea { font-family: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .tab-bar, .app-header, .modal-head { -webkit-user-select: none; user-select: none; }
   .tabular { font-variant-numeric: tabular-nums; }
   .lower { text-transform: lowercase; }
 
@@ -159,8 +160,25 @@
     color: var(--ink-label);
     margin: 0 0 2px;
   }
+  .day-nav { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; }
+  .day-nav-date {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-label);
+  }
+  .day-nav-btn {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; border: none; background: none;
+    color: var(--ink-label); display: flex; align-items: center; justify-content: center;
+  }
+  .day-nav-btn svg { width: 12px; height: 12px; flex: none; }
+  .day-nav-btn:active:not(:disabled) { background: var(--paper-sunken-2); }
+  .day-nav-btn:disabled { opacity: .28; }
+  .today-chip {
+    flex: none; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: var(--paper-raised); color: var(--accent-deep); font-size: 12px; font-weight: 700;
+    box-shadow: var(--shadow-card);
+  }
   .app-header h1 { font-size: 30px; color: var(--ink); }
-  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .streak-pill {
     display: inline-flex;
     align-items: center;
@@ -285,6 +303,7 @@
     transition: transform .12s ease, box-shadow .12s ease;
   }
   .fab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-deep), 0 4px 10px rgba(226,60,126,.28), inset 0 2px 0 rgba(255,255,255,.7); }
+  .fab svg { width: 26px; height: 26px; flex: none; }
 
   /* ---------- tab bar ---------- */
   .tab-bar {
@@ -309,9 +328,11 @@
     max-height: 90vh; overflow-y: auto;
   }
   .sheet-grip { width: 44px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 14px; }
-  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
   .modal-head h3 { font-size: 24px; color: var(--ink); }
+  .modal-subtitle { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: var(--lilac-deep); }
   .modal-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--paper-sunken-2); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; }
+  .modal-close svg { width: 15px; height: 15px; flex: none; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 7px; }
   .field textarea, .field input[type="text"], .field input[type="number"] {
@@ -321,6 +342,18 @@
   .field textarea:focus, .field input:focus, button:focus-visible {
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
   }
+  .fix-row { display: flex; align-items: flex-end; gap: 8px; }
+  .fix-row textarea { flex: 1; }
+  .btn-fix {
+    flex: none; height: 48px; padding: 0 16px; border-radius: 16px; border: none;
+    background: linear-gradient(180deg, var(--lilac), var(--lilac-deep)); color: #FFF;
+    font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--lilac-deep) 78%, #24123D), inset 0 1.5px 0 rgba(255,255,255,.5);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-fix:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--lilac-deep) 78%, #24123D), inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .btn-fix:disabled { opacity: .55; }
+  .fix-divider { text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink-label); margin: 0 0 12px; }
   .photo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .photo-btn {
     flex: none; display: flex; align-items: center; gap: 8px;
@@ -382,6 +415,8 @@
   .legend-swatch { width: 9px; height: 9px; border-radius: 2px; }
   .chart-scroll { overflow-x: auto; }
   .chart-scroll svg { display: block; }
+  .chart-scroll svg [data-action="view-day"] { cursor: pointer; }
+  .chart-hint { font-size: 11.5px; color: var(--ink-faint); margin: 8px 0 0; text-align: center; }
 
   /* ---------- settings ---------- */
   .settings-card { background: var(--paper-raised); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
@@ -429,9 +464,29 @@
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
+
+  /* ---------- content transition ---------- */
+  .app-content { animation: contentIn .22s var(--ease-soft, cubic-bezier(.34,1.2,.64,1)); }
+  @keyframes contentIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- splash ---------- */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: var(--paper);
+    transition: opacity .32s ease, visibility 0s linear .32s;
+  }
+  #splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash svg { animation: splashPulse 1.15s ease-in-out infinite; }
+  #splash .splash-word { font-family: 'Caprasimo', cursive; font-size: 26px; color: var(--ink); text-transform: lowercase; letter-spacing: .01em; }
+  @keyframes splashPulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.14) rotate(10deg); } }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg width="46" height="46" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12 0l2.6 8.4L23 12l-8.4 3.1L12 24l-2.6-8.9L1 12l8.4-3.6z"/></svg>
+  <div class="splash-word">larder</div>
+</div>
 <div id="root"></div>
 <script>
 (function () {
@@ -441,6 +496,7 @@
 
   var APP_SECRET = "_YEdu4-I2QU0AjulCbsvQPtEIvXTX2lh";
   var ESTIMATE_URL = "/api/estimate";
+  var ADJUST_URL = "/api/adjust";
   var MAX_PHOTO_EDGE = 900;
   var MAX_DAILY_SPARKLES = 8;
 
@@ -485,7 +541,9 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V4.8c0-.4.3-.8.8-.8h4.4c.5 0 .8.4.8.8V7"></path><path d="M6 7l.8 12a2 2 0 0 0 2 1.9h6.4a2 2 0 0 0 2-1.9L18 7"></path></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 8.4L23 12l-8.4 3.1L12 24l-2.6-8.9L1 12l8.4-3.6z"/></svg>',
-    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.4-2.4A1 1 0 0 1 9.3 5h5.4a1 1 0 0 1 .9.6L16 8h4a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"></path><circle cx="12" cy="14" r="3.4"></circle></svg>'
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.4-2.4A1 1 0 0 1 9.3 5h5.4a1 1 0 0 1 .9.6L16 8h4a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"></path><circle cx="12" cy="14" r="3.4"></circle></svg>',
+    chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>',
+    chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>'
   };
 
   function sparkleTrio(size) {
@@ -525,6 +583,7 @@
 
   var ui = {
     tab: "today",
+    viewDate: todayStr(),     // which day the "today" tab is showing — lets you page back to past days
     trendsRange: 7,
     modalOpen: false,
     modalMode: "add",
@@ -557,6 +616,10 @@
     var now = new Date();
     return dateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
   }
+  function addDaysStr(dstr, delta) {
+    var p = dstr.split("-").map(Number);
+    return dateStr(new Date(p[0], p[1] - 1, p[2] + delta));
+  }
   function lastNDates(n) {
     var out = [];
     for (var i = n - 1; i >= 0; i--) out.push(dateNDaysAgoStr(i));
@@ -571,6 +634,13 @@
     var d = new Date(p[0], p[1] - 1, p[2]);
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return months[d.getMonth()] + " " + d.getDate();
+  }
+  function fullDateLabel(dstr) {
+    var p = dstr.split("-").map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    var weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return weekdays[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate();
   }
 
   /* ============================== helpers ============================== */
@@ -647,8 +717,8 @@
     return last7.every(function (d) { return logged[d] || frozen[d]; });
   }
 
-  function awardSparklePoint() {
-    var day = todayStr();
+  function awardSparklePoint(day) {
+    day = day || todayStr();
     var used = state.gami.sparkleLog[day] || 0;
     if (used >= MAX_DAILY_SPARKLES) return;
     state.gami.sparkleLog[day] = used + 1;
@@ -745,18 +815,37 @@
     });
   }
 
+  function adjustMacros(current, feedback) {
+    var body = {
+      foodName: current.foodName, calories: current.calories, protein: current.protein,
+      carbs: current.carbs, fat: current.fat, feedback: feedback
+    };
+    return fetch(ADJUST_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-App-Secret": APP_SECRET },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (b) {
+          throw new Error(b && b.error ? b.error : "adjust request failed (" + res.status + ")");
+        });
+      }
+      return res.json();
+    });
+  }
+
   /* ============================== actions ============================== */
 
   function addEntry(data) {
     var entry = {
-      id: genId(), date: todayStr(), meal: data.meal, name: data.name,
+      id: genId(), date: ui.viewDate || todayStr(), meal: data.meal, name: data.name,
       calories: num(data.calories), protein: num(data.protein), carbs: num(data.carbs), fat: num(data.fat),
       estimated: !!data.estimated, source: data.source || "manual", note: data.note || ""
     };
     var next = JSON.parse(JSON.stringify(state));
     next.entries.push(entry);
     state = next;
-    awardSparklePoint();
+    awardSparklePoint(entry.date);
     checkMilestones();
     ui.modalOpen = false;
     ui.pendingPhoto = null;
@@ -817,14 +906,15 @@
     var totalH = plotH + padTop + padBottom;
     var showEvery = dates.length > 14 ? 5 : dates.length > 7 ? 2 : 1;
 
-    var bars = "", labels = "";
+    var bars = "", labels = "", hits = "";
     dates.forEach(function (d, i) {
       var v = totals[i];
       var h = maxVal ? (v / maxVal) * plotH : 0;
       var x = padSide + i * slot + (slot - barW) / 2;
       var isToday = d === todayStr();
       var color = isToday ? "var(--accent)" : "var(--line)";
-      bars += "<g>" + barPairSvg(x, barW, h, plotH + padTop, color) + "<title>" + esc(shortDateLabel(d)) + ": " + fmt(v) + " cal</title></g>";
+      bars += "<g>" + barPairSvg(x, barW, h, plotH + padTop, color) + "</g>";
+      hits += '<g data-action="view-day" data-date="' + d + '"><rect x="' + (padSide + i * slot) + '" y="0" width="' + slot + '" height="' + totalH + '" fill="transparent"></rect><title>' + esc(shortDateLabel(d)) + ": " + fmt(v) + ' cal — tap to view</title></g>';
       if (i % showEvery === 0 || i === dates.length - 1) {
         labels += '<text x="' + (x + barW / 2) + '" y="' + (totalH - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">' + esc(dates.length <= 7 ? weekdayLabel(d) : shortDateLabel(d)) + "</text>";
       }
@@ -833,7 +923,7 @@
     var targetLine = '<line x1="0" y1="' + (plotH - targetY) + '" x2="' + width + '" y2="' + (plotH - targetY) + '" stroke="var(--ink-label)" stroke-width="1" stroke-dasharray="3 4"></line>';
     var baseline = '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + width + '" y2="' + (padTop + plotH) + '" stroke="var(--line-soft)" stroke-width="1"></line>';
     return '<svg width="' + width + '" height="' + totalH + '" viewBox="0 0 ' + width + ' ' + totalH + '" role="img" aria-label="Calories per day">' +
-      '<g transform="translate(0,' + padTop + ')">' + targetLine + bars + "</g><g>" + baseline + labels + "</g></svg>";
+      '<g transform="translate(0,' + padTop + ')">' + targetLine + bars + "</g><g>" + baseline + labels + "</g>" + hits + "</svg>";
   }
 
   function macrosChartSvg(dates) {
@@ -846,7 +936,7 @@
     var maxVal = 1;
     var perDay = dates.map(function (d) { var t = totalsFor(entriesForDate(d)); maxVal = Math.max(maxVal, t.protein, t.carbs, t.fat); return t; });
     maxVal *= 1.15;
-    var bars = "", labels = "";
+    var bars = "", labels = "", hits = "";
     dates.forEach(function (d, i) {
       var t = perDay[i];
       var gx = padSide + i * groupSlot + (groupSlot - (barW * 3 + 4)) / 2;
@@ -854,26 +944,30 @@
         var v = t[m];
         var h = maxVal ? (v / maxVal) * plotH : 0;
         var x = gx + mi * (barW + 2);
-        bars += "<g>" + barPairSvg(x, barW, h, plotH + padTop, "var(" + MACRO_VAR[m] + ")") + "<title>" + esc(MACRO_LABEL[m]) + " · " + esc(shortDateLabel(d)) + ": " + fmt(v) + "g</title></g>";
+        bars += "<g>" + barPairSvg(x, barW, h, plotH + padTop, "var(" + MACRO_VAR[m] + ")") + "</g>";
       });
+      hits += '<g data-action="view-day" data-date="' + d + '"><rect x="' + (padSide + i * groupSlot) + '" y="0" width="' + groupSlot + '" height="' + totalH + '" fill="transparent"></rect><title>' + esc(shortDateLabel(d)) + ' — tap to view</title></g>';
       if (i % showEvery === 0 || i === dates.length - 1) {
         labels += '<text x="' + (gx + (barW * 3 + 4) / 2) + '" y="' + (totalH - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">' + esc(dates.length <= 7 ? weekdayLabel(d) : shortDateLabel(d)) + "</text>";
       }
     });
     var baseline = '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + width + '" y2="' + (padTop + plotH) + '" stroke="var(--line-soft)" stroke-width="1"></line>';
-    return '<svg width="' + width + '" height="' + totalH + '" viewBox="0 0 ' + width + ' ' + totalH + '" role="img" aria-label="Macros per day"><g>' + bars + "</g><g>" + baseline + labels + "</g></svg>";
+    return '<svg width="' + width + '" height="' + totalH + '" viewBox="0 0 ' + width + ' ' + totalH + '" role="img" aria-label="Macros per day"><g>' + bars + "</g><g>" + baseline + labels + "</g>" + hits + "</svg>";
   }
 
   /* ============================== templates ============================== */
 
   function headerTemplate() {
     var titles = { today: "today", trends: "trends", settings: "settings" };
-    var eyebrow = "", streakBit = "", pointsBit = "";
+    var dayNav = "", streakBit = "", pointsBit = "", todayChip = "";
     if (ui.tab === "today") {
-      var d = new Date();
-      var weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      eyebrow = weekdays[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate();
+      var isToday = ui.viewDate === todayStr();
+      dayNav = '<div class="day-nav">' +
+        '<button type="button" class="day-nav-btn" data-action="prev-day" aria-label="Previous day">' + ICONS.chevronLeft + "</button>" +
+        '<span class="day-nav-date">' + fullDateLabel(ui.viewDate) + "</span>" +
+        '<button type="button" class="day-nav-btn" data-action="next-day" aria-label="Next day"' + (isToday ? " disabled" : "") + ">" + ICONS.chevronRight + "</button>" +
+        "</div>";
+      if (!isToday) todayChip = '<button type="button" class="today-chip lower" data-action="jump-today">back to today</button>';
       var streak = currentStreak();
       if (streak > 0) {
         streakBit = '<span class="streak-pill">' + (streak >= 3 ? sparkleTrio(11) : '<span class="sparks">' + ICONS.sparkle.replace('viewBox="0 0 24 24" fill="currentColor"', 'width="11" height="11" viewBox="0 0 24 24" fill="var(--lilac)"') + '</span>') +
@@ -881,9 +975,10 @@
       }
       pointsBit = '<div class="points-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="var(--butter)"><path d="M12 0l2.6 8.4L23 12l-8.4 3.1L12 24l-2.6-8.9L1 12l8.4-3.6z"/></svg><span>' + state.gami.sparklePoints + ' sparkle points</span></div>';
     }
+    var rightBits = todayChip + streakBit;
     return '<header class="app-header">' +
-      (eyebrow ? '<p class="eyebrow">' + eyebrow + "</p>" : "") +
-      '<div class="header-row"><h1 class="lower">' + titles[ui.tab] + "</h1>" + streakBit + "</div>" +
+      dayNav +
+      '<div class="header-row"><h1 class="lower">' + titles[ui.tab] + "</h1>" + (rightBits ? '<div class="header-right">' + rightBits + "</div>" : "") + "</div>" +
       pointsBit +
       "</header>";
   }
@@ -915,8 +1010,7 @@
   }
 
   function todayTemplate() {
-    var today = todayStr();
-    var todays = entriesForDate(today);
+    var todays = entriesForDate(ui.viewDate);
     var totals = totalsFor(todays);
     var t = state.targets;
     var summary = '<div class="summary-card">' +
@@ -927,7 +1021,7 @@
     var sections = MEALS.map(function (meal) {
       var mealEntries = todays.filter(function (e) { return e.meal === meal; });
       var mealCal = totalsFor(mealEntries).calories;
-      var body = mealEntries.length ? mealEntries.map(entryRowHtml).join("") : '<div class="meal-empty">nothing logged yet. bold strategy.</div>';
+      var body = mealEntries.length ? mealEntries.map(entryRowHtml).join("") : '<div class="meal-empty">nothing logged here yet.</div>';
       return '<div class="meal-section"><div class="meal-section-head"><span class="label">' + MEAL_LABEL[meal] + "</span>" +
         (mealEntries.length ? '<span class="meal-section-total tabular">' + fmt(mealCal) + " cal</span>" : "") + "</div>" + body + "</div>";
     }).join("");
@@ -957,7 +1051,7 @@
       ? '<div class="holo-card"><span class="display">7 days straight</span><span class="sub">genuinely showing off now.</span></div>'
       : "";
 
-    var calCard = '<div class="chart-card"><h3 class="lower">calories</h3><p class="chart-sub">dashed line marks your ' + fmt(state.targets.calories) + '-calorie target</p><div class="chart-scroll">' + caloriesChartSvg(dates, state.targets.calories) + "</div></div>";
+    var calCard = '<div class="chart-card"><h3 class="lower">calories</h3><p class="chart-sub">dashed line marks your ' + fmt(state.targets.calories) + '-calorie target</p><div class="chart-scroll">' + caloriesChartSvg(dates, state.targets.calories) + '</div><p class="chart-hint">tap a day to see its breakdown</p></div>';
     var legend = '<div class="legend">' + ["protein", "carbs", "fat"].map(function (m) {
       return '<span class="legend-item lower"><span class="legend-swatch" style="background:var(' + MACRO_VAR[m] + ')"></span>' + MACRO_LABEL[m] + "</span>";
     }).join("") + "</div>";
@@ -1045,12 +1139,18 @@
 
     return '<div class="modal-veil" data-action="veil-close">' +
       '<div class="modal-sheet" role="dialog" aria-modal="true" aria-label="' + (editing ? "Edit entry" : "Log food") + '"><div class="sheet-grip"></div>' +
-      '<div class="modal-head"><h3 class="lower">' + (editing ? "edit entry" : "log food") + '</h3><button class="modal-close" data-action="close-modal" aria-label="Close">' + ICONS.close + "</button></div>" +
+      '<div class="modal-head"><div><h3 class="lower">' + (editing ? "edit entry" : "log food") + "</h3>" +
+      (!editing && ui.viewDate !== todayStr() ? '<p class="modal-subtitle">logging to ' + esc(fullDateLabel(ui.viewDate)) + "</p>" : "") +
+      '</div><button class="modal-close" data-action="close-modal" aria-label="Close">' + ICONS.close + "</button></div>" +
       '<form id="entry-form" data-mode="' + ui.modalMode + '" data-edit-id="' + (editing ? esc(entry.id) : "") + '">' +
       '<div class="field"><label for="ef-name">what did you eat?</label><textarea id="ef-name" name="name" rows="2" placeholder="two eggs and toast with butter"' + (editing ? " required" : "") + '>' + nameVal + "</textarea></div>" +
       photoRow +
       '<div class="field"><label>meal</label><div class="meal-toggle" id="meal-toggle">' + mealButtons + "</div></div>" +
       '<div id="estimate-status" class="estimate-status">' + ICONS.sparkle + '<span id="estimate-status-text">guessing…</span></div>' +
+      (editing ? '<div class="field fix-field"><label for="ef-fix">something off? tell it in plain language</label>' +
+        '<div class="fix-row"><textarea id="ef-fix" rows="2" placeholder="e.g. too many calories, it was a small portion"></textarea>' +
+        '<button type="button" class="btn-fix lower" id="fix-submit" data-action="adjust-entry">fix it</button></div></div>' +
+        '<p class="fix-divider lower">or edit the numbers directly</p>' : "") +
       '<div class="manual-fields' + (showManual ? "" : " is-hidden") + '" id="manual-fields">' +
       '<div class="field"><label for="ef-cal">Calories</label><input id="ef-cal" name="calories" type="number" inputmode="numeric" min="0" placeholder="0" value="' + calVal + '"></div>' +
       manualFields + "</div>" +
@@ -1118,14 +1218,68 @@
     else if (btn.dataset.originalLabel) { btn.textContent = btn.dataset.originalLabel; }
   }
 
+  function handleAdjustEntry() {
+    var fixInput = document.getElementById("ef-fix");
+    var feedback = fixInput ? fixInput.value.trim() : "";
+    if (!feedback) { if (fixInput) fixInput.focus(); return; }
+
+    var nameInput = document.getElementById("ef-name");
+    var current = {
+      foodName: nameInput ? nameInput.value.trim() : "",
+      calories: (document.getElementById("ef-cal") || {}).value,
+      protein: (document.getElementById("ef-protein") || {}).value,
+      carbs: (document.getElementById("ef-carbs") || {}).value,
+      fat: (document.getElementById("ef-fat") || {}).value
+    };
+
+    var fixBtn = document.getElementById("fix-submit");
+    if (fixBtn) fixBtn.disabled = true;
+    setEstimateStatus("loading", "adjusting…");
+
+    adjustMacros(current, feedback).then(function (result) {
+      if (fixBtn) fixBtn.disabled = false;
+      setEstimateStatus(null);
+      var calEl = document.getElementById("ef-cal");
+      var proteinEl = document.getElementById("ef-protein");
+      var carbsEl = document.getElementById("ef-carbs");
+      var fatEl = document.getElementById("ef-fat");
+      if (calEl) calEl.value = result.calories;
+      if (proteinEl) proteinEl.value = result.protein;
+      if (carbsEl) carbsEl.value = result.carbs;
+      if (fatEl) fatEl.value = result.fat;
+      if (nameInput && result.foodName) nameInput.value = result.foodName;
+      if (fixInput) fixInput.value = "";
+      showToast("updated — tap save changes to keep it.");
+    }).catch(function (err) {
+      if (fixBtn) fixBtn.disabled = false;
+      setEstimateStatus("error", (err && err.message ? err.message : "couldn't reach the estimator") + " — edit the numbers below instead.");
+    });
+  }
+
   /* ============================== events ============================== */
 
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var action = el.getAttribute("data-action");
-    if (action === "switch-tab") { ui.tab = el.getAttribute("data-tab"); render(); }
-    else if (action === "open-add") {
+    if (action === "switch-tab") {
+      ui.tab = el.getAttribute("data-tab");
+      if (ui.tab === "today") ui.viewDate = todayStr(); // tapping the tab itself always means "show today"
+      render();
+    } else if (action === "prev-day") {
+      ui.viewDate = addDaysStr(ui.viewDate, -1);
+      render();
+    } else if (action === "next-day") {
+      var candidate = addDaysStr(ui.viewDate, 1);
+      if (candidate > todayStr()) return; // no viewing the future
+      ui.viewDate = candidate;
+      render();
+    } else if (action === "jump-today") { ui.viewDate = todayStr(); render(); }
+    else if (action === "view-day") {
+      ui.viewDate = el.getAttribute("data-date");
+      ui.tab = "today";
+      render();
+    } else if (action === "open-add") {
       ui.modalOpen = true; ui.modalMode = "add"; ui.modalMeal = "breakfast"; ui.modalEditId = null; ui.pendingPhoto = null;
       render();
       var nameInput = document.getElementById("ef-name");
@@ -1154,6 +1308,7 @@
     } else if (action === "clear-photo") {
       ui.pendingPhoto = null; render();
     } else if (action === "delete-entry") { deleteEntry(el.getAttribute("data-id")); }
+    else if (action === "adjust-entry") { handleAdjustEntry(); }
     else if (action === "set-range") { ui.trendsRange = Number(el.getAttribute("data-range")); render(); }
     else if (action === "clear-data") { if (window.confirm("clear every logged entry, streak, and badge? this can't be undone.")) clearAllData(); }
   });
@@ -1221,6 +1376,23 @@
 
   maybeApplyAutoFreeze();
   render();
+
+  // Keep the splash visible for a beat (so it reads as an intentional app
+  // launch, not a flicker) and until the display font is actually loaded,
+  // so the real UI never shows up mid-swap to a fallback font. Capped so a
+  // slow or unsupported font-loading API can never strand the splash.
+  (function hideSplashWhenReady() {
+    var splash = document.getElementById("splash");
+    if (!splash) return;
+    function hide() {
+      splash.classList.add("is-hidden");
+      setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 350);
+    }
+    var minShow = new Promise(function (resolve) { setTimeout(resolve, 450); });
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    var maxWait = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+    Promise.race([Promise.all([minShow, fontsReady]), maxWait]).then(hide);
+  })();
 })();
 </script>
 </body>
